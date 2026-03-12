@@ -1,0 +1,111 @@
+# domain-hints.yaml
+# Optional enrichment for the KB generator.
+# Edit this file and re-run /generate-kb to merge your domain knowledge into the KB.
+#
+# This file lives in your KB output directory:
+#   ~/.claude/projects/<project-path>/kb/domain-hints.yaml
+#
+# All fields are optional. Leave sections empty or as {} if not needed.
+
+# ─── Project Context ──────────────────────────────────────────────────────────
+project:
+  # Override the auto-detected project description (1-2 sentences)
+  description: ""
+
+  # Domain helps agents understand the problem space
+  # Examples: "data visualization", "e-commerce", "developer tooling", "fintech"
+  domain: ""
+
+# ─── Module-Level Overrides ───────────────────────────────────────────────────
+modules: {}
+  # Uncomment and fill in for each module you want to enrich:
+  #
+  # auth:
+  #   description_override: "Authentication and session management with OAuth2 + JWT"
+  #   gotchas:
+  #     - "Token refresh runs in a singleton — concurrent requests share one refresh promise"
+  #     - "Session timeout is configurable but hard-coded to 30min in test environments"
+  #
+  # api:
+  #   description_override: "REST API client with retry logic and request queuing"
+  #   gotchas:
+  #     - "Retry logic uses exponential backoff — max 3 retries, not configurable per-route"
+  #
+  # cache:
+  #   gotchas:
+  #     - "Cache eviction is eventual — reads may return stale data for up to 5s after write"
+
+# ─── Symptom → Code Mapping ───────────────────────────────────────────────────
+symptoms: {}
+  # Map bug symptom phrases to the KB files an agent should read.
+  # These are merged with auto-generated entries (your entries take precedence).
+  #
+  # "login fails silently":
+  #   modules:
+  #     - modules/auth.md
+  #   deep:
+  #     - deep/auth/session-manager.md#validate-token
+  #   note: "Check if token refresh is failing before the redirect — error may be swallowed"
+  #
+  # "search returns stale results":
+  #   modules:
+  #     - modules/search.md
+  #     - modules/cache.md
+  #   deep:
+  #     - deep/cache/query-cache.md
+  #   note: "Cache invalidation runs async — stale results usually mean the invalidation event was missed"
+  #
+  # "email notifications not sent":
+  #   modules:
+  #     - modules/notifications.md
+  #   deep:
+  #     - deep/notifications/email-sender.md#send-queue
+
+# ─── Glossary / Terminology ───────────────────────────────────────────────────
+terminology: {}
+  # Domain-specific terms that agents may not know.
+  # These appear in architecture.md's Glossary section.
+  #
+  # "saga": "A long-running process that coordinates multiple service calls"
+  # "bounded context": "A DDD boundary within which a particular domain model applies"
+  # "projection": "A read-optimized view derived from event stream data"
+
+# ─── Cross-Repo Dependency Tracking ──────────────────────────────────────────
+# Populated automatically by /kb-generator:generate-kb on first run (interactive prompt).
+# Re-run /kb-generator:generate-deps after editing localPath values to refresh KB links.
+
+# Additional org scopes to treat as potentially owned repos beyond this package's own scope.
+# Example: if this package is @acme/web-app, adding "@acme-internal" will also
+# prompt for @acme-internal/* packages.
+trackedOrgs: []
+# - "@acme-internal"
+# - "@myorg"
+
+# Auto-populated by the interactive prompt during generate-kb.
+# Keys are import patterns; track:true means you confirmed these as owned repos.
+# Fill in localPath to enable cross-repo KB linking.
+_tracked_deps: {}
+# "@acme/shared-utils":
+#   track: true
+#   localPath: /Users/you/repos/shared-utils
+# "@acme/design-system":
+#   track: true
+#   localPath: ""   # Fill this in to enable KB linking
+
+# Explicitly declare dependencies or override auto-detected values.
+# These are merged with auto-detected entries (your entries take precedence).
+dependencies: []
+# - name: shared-utils
+#   importPattern: "@acme/shared-utils"
+#   localPath: /Users/you/repos/shared-utils
+#   boundaryModules:
+#     - auth
+#     - logging
+#   triageHint: "Auth tokens are created here but validated by the API gateway — if tokens look correct but requests fail, check gateway"
+
+# Projects that depend on THIS repo.
+# Add entries here, then run /kb-generator:generate-deps to register them in your manifest.
+# Each dependent manages its own KB — you are only declaring the relationship here.
+dependents: []
+# - name: web-app
+#   kbPath: ~/.claude/projects/Users-you-repos-web-app/kb

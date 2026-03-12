@@ -1,0 +1,9 @@
+{
+  "name": "kb-generator",
+  "description": "Generate and maintain an AI-agent-consumable knowledge base for any codebase. 5 skills: /generate-kb (parallel 3-layer KB generation), /generate-flows (behavioral flow docs), /generate-deps (cross-repo dependency linking), /verify-kb (QA + auto-fixes), /update-kb (session learning feedback loop). KB stored outside repo at ~/.claude/projects/.",
+  "version": "2.0.0",
+  "author": {
+    "name": "Ujjal Dutta"
+  },
+  "license": "MIT"
+}
